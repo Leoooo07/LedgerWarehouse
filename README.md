@@ -1,5 +1,9 @@
 # LedgerWarehouse
 
+**[Power BI executive report](powerbi/README.md)** · [DAX and Power Query](powerbi/Ledger.SemanticModel/model.bim) · [Download project ZIP](https://github.com/Leoooo07/LedgerWarehouse/archive/refs/heads/main.zip)
+
+![June sample control totals](powerbi/june.svg)
+
 **[June close](example/summary.csv) · [Collection queue](example/collections.csv) · [Bank exceptions and matches](example/reconciliation.csv) · [SQL models](sql/marts.sql)**
 
 A fictional finance team needs two answers at month-end. Who owes us money, and which receipts need investigation? Python loads dated CSV snapshots into PostgreSQL. SQL computes the answers at invoice and bank-reference level.

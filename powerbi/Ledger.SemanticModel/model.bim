@@ -1,0 +1,311 @@
+{
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "AR",
+        "lineageTag": "4b422bba-b456-5a69-9129-15ca5cdffcdb",
+        "columns": [
+          {
+            "name": "batch_id",
+            "dataType": "int64",
+            "sourceColumn": "batch_id",
+            "lineageTag": "74658533-dc08-5f3f-a401-b24defd2a3bc",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cutoff",
+            "dataType": "dateTime",
+            "sourceColumn": "cutoff",
+            "lineageTag": "00620323-e3c9-517c-88f5-e7dc361a19bc",
+            "summarizeBy": "none",
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "invoice_id",
+            "dataType": "string",
+            "sourceColumn": "invoice_id",
+            "lineageTag": "afd94bec-9850-51e6-b0a6-880d0a5a8b70",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_name",
+            "dataType": "string",
+            "sourceColumn": "customer_name",
+            "lineageTag": "334965f5-b8b8-574b-bf45-d6e554b8ffb8",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "region",
+            "dataType": "string",
+            "sourceColumn": "region",
+            "lineageTag": "1149ac1a-577b-5157-b3b0-bdfb6e4c25cf",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "due",
+            "dataType": "dateTime",
+            "sourceColumn": "due",
+            "lineageTag": "184ab235-ecb0-5888-8482-4a71e0eee5b8",
+            "summarizeBy": "none",
+            "formatString": "dd mmm yyyy"
+          },
+          {
+            "name": "invoice_value",
+            "dataType": "decimal",
+            "sourceColumn": "invoiced",
+            "lineageTag": "eaa577fb-c580-58fc-a882-2a06db7153fb",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00"
+          },
+          {
+            "name": "received",
+            "dataType": "decimal",
+            "sourceColumn": "received",
+            "lineageTag": "532bb1ab-3089-57dc-a2cb-3b7da5fdf90e",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00"
+          },
+          {
+            "name": "outstanding",
+            "dataType": "decimal",
+            "sourceColumn": "outstanding",
+            "lineageTag": "4066de1f-68b3-5cdf-b2ed-9313762c7627",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00"
+          },
+          {
+            "name": "days_past_due",
+            "dataType": "int64",
+            "sourceColumn": "days_past_due",
+            "lineageTag": "d7478279-e8aa-5309-a1af-59803166fd1c",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "age_bucket",
+            "dataType": "string",
+            "sourceColumn": "age_bucket",
+            "lineageTag": "2cdc903a-7de4-513c-8e17-869b6a85983a",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Invoiced",
+            "expression": "SUM(AR[invoice_value])",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "c1599033-dcfa-596d-9d28-290eb5d56547"
+          },
+          {
+            "name": "Receipts",
+            "expression": "SUM(AR[received])",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "a91e1b54-49d8-509f-ba5c-7273dcb2f4da"
+          },
+          {
+            "name": "Open AR",
+            "expression": "SUM(AR[outstanding])",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "48927c77-6a8b-5f28-9841-9cbf82004684"
+          },
+          {
+            "name": "Overdue",
+            "expression": "COALESCE(CALCULATE([Open AR], KEEPFILTERS(AR[days_past_due] > 0)), 0)",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "56ee23d2-c47a-5f68-b6a3-beae4cef6513"
+          },
+          {
+            "name": "Overdue share",
+            "expression": "DIVIDE([Overdue], [Open AR])",
+            "formatString": "0.0%",
+            "lineageTag": "51ec371d-2bb8-53fe-be0b-722f2afed187"
+          },
+          {
+            "name": "AR residual",
+            "expression": "[Invoiced] - [Receipts] - [Open AR]",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "15eef87a-219a-5f56-bb48-63ff59c72a11"
+          },
+          {
+            "name": "Past due invoices",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(AR), AR[days_past_due] > 0, AR[outstanding] > 0), 0)",
+            "formatString": "0",
+            "lineageTag": "f2624301-6370-5bac-aeed-29e3af244877"
+          },
+          {
+            "name": "As of",
+            "expression": "MAX(AR[cutoff])",
+            "formatString": "dd mmm yyyy",
+            "lineageTag": "3b7688e5-36a0-50ee-b644-3f15b19304bc"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "AR",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Sample = Table.PromoteHeaders(Csv.Document(Binary.FromText(\"YmF0Y2hfaWQsY3V0b2ZmLGludm9pY2VfaWQsY3VzdG9tZXJfbmFtZSxyZWdpb24sZHVlLGludm9pY2VkLHJlY2VpdmVkLG91dHN0YW5kaW5nLGRheXNfcGFzdF9kdWUsYWdlX2J1Y2tldAoxLDIwMjYtMDYtMzAsSTEwMSxNYXBsZSBXb3JrcyxXZXN0LDIwMjYtMDMtMjAsMTIwMDAwLjUwLDUwMDAwLjUwLDcwMDAwLjAwLDEwMiw5MSsKMSwyMDI2LTA2LTMwLEkxMDIsT3JjaGlkIFBhcGVyLFNvdXRoLDIwMjYtMDQtMzAsNzUwMDAuMDAsNzUwMDAuMDAsMC4wMCw2MSxTZXR0bGVkCjEsMjAyNi0wNi0zMCxJMTAzLENvcHBlciBMYW5lLE5vcnRoLDIwMjYtMDUtMzEsNTAwMDAuMDAsMjAwMDAuMDAsMzAwMDAuMDAsMzAsMDEtMzAKMSwyMDI2LTA2LTMwLEkxMDQsTWFwbGUgV29ya3MsV2VzdCwyMDI2LTA3LTA1LDkwMDAwLjAwLDAsOTAwMDAuMDAsMCxDdXJyZW50CjEsMjAyNi0wNi0zMCxJMTA1LEJsdWUgRGVsdGEsRWFzdCwyMDI2LTA2LTMwLDI1MDAwLjAwLDAsMjUwMDAuMDAsMCxDdXJyZW50CjEsMjAyNi0wNi0zMCxJMTA2LE9yY2hpZCBQYXBlcixTb3V0aCwyMDI2LTA1LTIwLDYwMDAwLjAwLDEwMDAwLjAwLDUwMDAwLjAwLDQxLDMxLTYwCjEsMjAyNi0wNi0zMCxJMTA3LEJsdWUgRGVsdGEsRWFzdCwyMDI2LTA2LTEwLDMwMDAwLjAwLDMwMDAwLjAwLDAuMDAsMjAsU2V0dGxlZAo=\", BinaryEncoding.Base64), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),",
+                "    Source = if UseSample then Sample else PostgreSQL.Database(PgServer, PgDatabase){[Schema=\"finance\", Item=\"receivables\"]}[Data],",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"batch_id\", Int64.Type}, {\"cutoff\", type date}, {\"invoice_id\", type text}, {\"customer_name\", type text}, {\"region\", type text}, {\"due\", type date}, {\"invoiced\", Currency.Type}, {\"received\", Currency.Type}, {\"outstanding\", Currency.Type}, {\"days_past_due\", Int64.Type}, {\"age_bucket\", type text}}, \"en-US\"),",
+                "    Selected = if UseSample then Typed else Table.SelectRows(Typed, each [batch_id] = SnapshotID),",
+                "    Result = if Table.IsEmpty(Selected) then error \"No receivables rows for selected snapshot. Check SnapshotID.\" else Selected",
+                "in",
+                "    Result"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Bank",
+        "lineageTag": "227eb57c-9117-5b24-a0ec-d55d1f1f36ff",
+        "columns": [
+          {
+            "name": "batch_id",
+            "dataType": "int64",
+            "sourceColumn": "batch_id",
+            "lineageTag": "6e285bb9-d3ab-533b-a26f-31a1d6bcd945",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "reference",
+            "dataType": "string",
+            "sourceColumn": "reference",
+            "lineageTag": "789cfe3b-353f-51bd-877e-1937b00ba034",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "payment_ids",
+            "dataType": "string",
+            "sourceColumn": "payment_ids",
+            "lineageTag": "55bbbc5a-1663-5880-9ae5-bcfebcf58e0a",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "bank_ids",
+            "dataType": "string",
+            "sourceColumn": "bank_ids",
+            "lineageTag": "581e895f-7821-55d2-9a2a-dbf801665cf3",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "booked",
+            "dataType": "decimal",
+            "sourceColumn": "booked",
+            "lineageTag": "9e62806f-15f3-5a3c-8d17-e2852c2ef5b5",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00"
+          },
+          {
+            "name": "credited",
+            "dataType": "decimal",
+            "sourceColumn": "credited",
+            "lineageTag": "ab0d119b-0a14-5828-be57-4583ff178482",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00"
+          },
+          {
+            "name": "difference",
+            "dataType": "decimal",
+            "sourceColumn": "difference",
+            "lineageTag": "460516f7-98c4-5f82-97ce-c5e61a8d5871",
+            "summarizeBy": "none",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00"
+          },
+          {
+            "name": "status",
+            "dataType": "string",
+            "sourceColumn": "status",
+            "lineageTag": "91fd93d1-42ab-5250-8f5c-51bf29403606",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Ledger receipts",
+            "expression": "SUM(Bank[booked])",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "2dc0b7c3-4454-5bb0-bb68-ac9b4bbfa105"
+          },
+          {
+            "name": "Credits",
+            "expression": "SUM(Bank[credited])",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "5ac61e8b-4af0-5ef7-ac86-2d0d3450b56c"
+          },
+          {
+            "name": "Bank gap",
+            "expression": "[Credits] - [Ledger receipts]",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "3dc27b67-b878-59f0-996c-67967804fd11"
+          },
+          {
+            "name": "Exceptions",
+            "expression": "COALESCE(CALCULATE(COUNTROWS(Bank), KEEPFILTERS(Bank[status] <> \"Matched\")), 0)",
+            "formatString": "0",
+            "lineageTag": "4d3dfcfa-6a63-5e51-b894-a62413c1d0a3"
+          },
+          {
+            "name": "References",
+            "expression": "COUNTROWS(Bank)",
+            "formatString": "0",
+            "lineageTag": "bc5398d8-bc7e-5617-a699-260ae449c19c"
+          },
+          {
+            "name": "Absolute gaps",
+            "expression": "SUMX(Bank, ABS(Bank[difference]))",
+            "formatString": "\"₹\"#,0.00;(\"₹\"#,0.00);\"₹\"0.00",
+            "lineageTag": "aa72bf91-035a-57fb-9c92-ef84f1227c33"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Bank",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Sample = Table.PromoteHeaders(Csv.Document(Binary.FromText(\"YmF0Y2hfaWQscmVmZXJlbmNlLHBheW1lbnRfaWRzLGJhbmtfaWRzLGJvb2tlZCxjcmVkaXRlZCxkaWZmZXJlbmNlLHN0YXR1cwoxLFRYMDEsUDEsQjEsMjAwMDAuMjUsMjAwMDAuMjUsMC4wMCxNYXRjaGVkCjEsVFgwMixQMixCMiwzMDAwMC4yNSwzMDAwMC4yNSwwLjAwLE1hdGNoZWQKMSxUWDAzLFAzLEIzLDc1MDAwLjAwLDc1MDAwLjAwLDAuMDAsTWF0Y2hlZAoxLFRYMDQsUDQsQjQsMjAwMDAuMDAsMTk1MDAuMDAsLTUwMC4wMCxBbW91bnQgbWlzbWF0Y2gKMSxUWDA1LFA1LCwxMDAwMC4wMCwwLC0xMDAwMC4wMCxMZWRnZXIgb25seQoxLFRYMDYsUDYsIkI1LCBCNiIsMzAwMDAuMDAsMzAwMDAuMDAsMC4wMCxSZXZpZXcgcmVwZWF0ZWQgcmVmZXJlbmNlCjEsVFgwOCwsQjcsMCw4MDAwLjAwLDgwMDAuMDAsQmFuayBvbmx5Cg==\", BinaryEncoding.Base64), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv])),",
+                "    Source = if UseSample then Sample else PostgreSQL.Database(PgServer, PgDatabase){[Schema=\"finance\", Item=\"reconciliation\"]}[Data],",
+                "    Typed = Table.TransformColumnTypes(Source, {{\"batch_id\", Int64.Type}, {\"reference\", type text}, {\"payment_ids\", type text}, {\"bank_ids\", type text}, {\"booked\", Currency.Type}, {\"credited\", Currency.Type}, {\"difference\", Currency.Type}, {\"status\", type text}}, \"en-US\"),",
+                "    Selected = if UseSample then Typed else Table.SelectRows(Typed, each [batch_id] = SnapshotID),",
+                "    Result = Selected",
+                "in",
+                "    Result"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "expressions": [
+      {
+        "name": "UseSample",
+        "kind": "m",
+        "expression": "true meta [IsParameterQuery=true, Type=\"Logical\", IsParameterQueryRequired=true]"
+      },
+      {
+        "name": "PgServer",
+        "kind": "m",
+        "expression": "\"localhost\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      },
+      {
+        "name": "PgDatabase",
+        "kind": "m",
+        "expression": "\"ledger_demo\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      },
+      {
+        "name": "SnapshotID",
+        "kind": "m",
+        "expression": "1 meta [IsParameterQuery=true, Type=\"Number\", IsParameterQueryRequired=true]"
+      }
+    ]
+  }
+}
