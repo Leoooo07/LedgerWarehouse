@@ -1,0 +1,2 @@
+batch_id,cutoff,billed,receipts,open_ar,overdue,bank_credits,bank_minus_book,exceptions
+1,2026-06-30,450000.50,185000.50,265000.00,150000.00,182500.50,-2500.00,4

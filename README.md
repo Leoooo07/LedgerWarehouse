@@ -1,2 +1,57 @@
 # LedgerWarehouse
-PostgreSQL and Python finance warehouse for receivables ageing, collection priorities and bank reconciliation. Reproducible monthly snapshots with tested controls.
+
+**[June close](example/summary.csv) · [Collection queue](example/collections.csv) · [Bank exceptions and matches](example/reconciliation.csv) · [SQL models](sql/marts.sql)**
+
+A fictional finance team needs two answers at month-end. Who owes us money, and which receipts need investigation? Python loads dated CSV snapshots into PostgreSQL. SQL computes the answers at invoice and bank-reference level.
+
+## June 2026 close
+
+| Control | INR |
+| --- | ---: |
+| Cumulative invoices through 30 June | 4,50,000.50 |
+| Less recorded payments | 1,85,000.50 |
+| Open receivables | 2,65,000.00 |
+| Of which overdue | 1,50,000.00 |
+| Bank credits | 1,82,500.50 |
+| Bank minus recorded receipts | −2,500.00 |
+
+**First collection call** · Maple Works owes ₹70,000 on I101, now 102 days overdue after two partial payments. Its separate ₹90,000 invoice is still current. See the [invoice detail](example/receivables.csv).
+
+**Why four exceptions matter** · TX04 is ₹500 short. TX05 is ₹10,000 in the ledger and absent from the June statement. TX08 is an unallocated ₹8,000 credit. TX06 nets to zero, but two credits share one reference. Review the split before clearing it. The ₹2,500 net shortfall alone hides these differences.
+
+## Reproduce the close
+
+Use Python 3.11+ and a dedicated, empty PostgreSQL 17 database. The role must be able to create the finance schema. Use a local login or PostgreSQL password file. Keep credentials and actual records out of Git.
+
+```sh
+createdb ledger_demo
+python -m pip install -r requirements.txt
+export DATABASE_URL=postgresql:///ledger_demo
+python warehouse.py --as-of 2026-06-30 --out output/june
+python warehouse.py --as-of 2026-07-07 --out output/july
+python -m unittest -v
+```
+
+On PowerShell, replace the export line with `$env:DATABASE_URL = "postgresql:///ledger_demo"`. Use a fresh output directory per run. To load another complete extract, supply `--input private` with the same four filenames and headers as [data](data).
+
+**Try the cutoff test** · TX05 clears on 1 July. Compare both snapshots after running the commands above.
+
+```sql
+SELECT b.id, b.cutoff, r.reference, r.status, r.difference
+FROM finance.batch b
+JOIN finance.reconciliation r ON r.batch_id = b.id
+WHERE r.reference = 'TX05'
+ORDER BY b.cutoff, b.id;
+```
+
+## Design and controls
+
+- [Loader](warehouse.py) · One transaction for the four sources. Exact input bytes plus cutoff identify an existing snapshot. A changed file creates a new batch. An advisory lock serializes loads. The source hash includes future rows even when excluded from balances.
+- [Schema](sql/schema.sql) · Customer dimension, invoice facts, receipt facts and bank credit facts keyed by batch and source ID. Exact decimal INR amounts. Each receipt applies to one invoice.
+- [Views](sql/marts.sql) · Aggregate receipts before joining invoices. Group each side by reference before a full outer join. Age open balances from due date, with payments through the cutoff included. A due date equal to cutoff is current.
+- [Tests](test_warehouse.py) · Check totals, cutoff, partial payments, repeated references, replay, corrections, failed-load rollback and exports. The suite uses the database configured above and rolls back test changes.
+- Filter by one batch ID for totals. The sample is cumulative from inception, not monthly revenue. Repeated references are review signals. No fuzzy matching or automatic journal entries.
+
+This portfolio model uses fictional INR data and positive receipts. It excludes credit notes, refunds, unapplied ledger payments, advances, multicurrency and access administration. It does not schedule refreshes.
+
+Built by Hemant Raut with OpenAI Codex assistance. MIT license.

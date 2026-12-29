@@ -1,0 +1,4 @@
+batch_id,cutoff,region,customer_name,invoice_id,outstanding,days_past_due,age_bucket,priority
+1,2026-06-30,West,Maple Works,I101,70000.00,102,91+,1
+1,2026-06-30,South,Orchid Paper,I106,50000.00,41,31-60,2
+1,2026-06-30,North,Copper Lane,I103,30000.00,30,01-30,3

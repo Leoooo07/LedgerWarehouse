@@ -1,0 +1,8 @@
+batch_id,reference,payment_ids,bank_ids,booked,credited,difference,status
+1,TX01,P1,B1,20000.25,20000.25,0.00,Matched
+1,TX02,P2,B2,30000.25,30000.25,0.00,Matched
+1,TX03,P3,B3,75000.00,75000.00,0.00,Matched
+1,TX04,P4,B4,20000.00,19500.00,-500.00,Amount mismatch
+1,TX05,P5,,10000.00,0,-10000.00,Ledger only
+1,TX06,P6,"B5, B6",30000.00,30000.00,0.00,Review repeated reference
+1,TX08,,B7,0,8000.00,8000.00,Bank only
