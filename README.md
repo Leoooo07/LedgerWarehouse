@@ -8,6 +8,12 @@
 
 A fictional finance team needs two answers at month-end. Who owes us money, and which receipts need investigation? Python loads dated CSV snapshots into PostgreSQL. SQL computes the answers at invoice and bank-reference level.
 
+## How much does the net hide?
+
+[Open the June offset review](example/offsets.md). A ₹2,500 net shortfall contains ₹18,500 of absolute differences. Resolve TX05 alone and the result flips to a ₹7,500 surplus. TX06 still needs review even though its gap is zero. Gross differences measure reconciliation activity, not losses.
+
+Run `python offsets.py example/reconciliation.csv` from the project root with Python 3.10+ to print a Markdown report for one export. No database or packages needed. Run `python -m unittest test_offsets` to verify it.
+
 ## June 2026 close
 
 | Control | INR |
