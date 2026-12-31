@@ -6,7 +6,7 @@ This is a static illustration of the fictional dataset. The editable Power BI pr
 
 ## Open the sample
 
-1. [Download the repository ZIP](https://github.com/Leoooo07/LedgerWarehouse/archive/refs/heads/main.zip) and extract it. Keep both sibling folders beside Ledger.pbip.
+1. [Download the repository ZIP](https://github.com/hemantlabs/LedgerWarehouse/archive/refs/heads/main.zip) and extract it. Keep both sibling folders beside Ledger.pbip.
 2. Open **powerbi/Ledger.pbip** in Power BI Desktop with project and enhanced report format support enabled. Accept the project prompt only after inspecting the source.
 3. Select **Refresh**. The model has no committed cache. With UseSample set to true, it decodes the bundled June CSVs locally.
 4. On Receivables, filter West. Open AR should be ₹1,60,000 and overdue should be ₹70,000. Clear the filter to restore ₹2,65,000 open and ₹1,50,000 overdue (56.6%).

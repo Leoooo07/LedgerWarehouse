@@ -1,6 +1,6 @@
 # LedgerWarehouse
 
-**[Power BI executive report](powerbi/README.md)** · [DAX and Power Query](powerbi/Ledger.SemanticModel/model.bim) · [Download project ZIP](https://github.com/Leoooo07/LedgerWarehouse/archive/refs/heads/main.zip)
+**[Power BI executive report](powerbi/README.md)** · [DAX and Power Query](powerbi/Ledger.SemanticModel/model.bim) · [Download project ZIP](https://github.com/hemantlabs/LedgerWarehouse/archive/refs/heads/main.zip)
 
 ![June sample control totals](powerbi/june.svg)
 
