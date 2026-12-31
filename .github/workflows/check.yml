@@ -1,0 +1,44 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # Throwaway database on the runner. It holds the fictional sample only.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: ledger_demo
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ledger_demo"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/ledger_demo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the PostgreSQL driver
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r requirements.txt
+      - name: Load June and compare every export with the published example
+        run: |
+          .venv/bin/python warehouse.py --as-of 2026-06-30 --out output/june
+          for file in summary receivables collections reconciliation; do
+            diff --strip-trailing-cr "example/$file.csv" "output/june/$file.csv"
+          done
+          .venv/bin/python offsets.py example/reconciliation.csv | diff --strip-trailing-cr example/offsets.md -
+      - name: Warehouse, cutoff and rollback tests
+        run: .venv/bin/python -m unittest -v
+      - name: Power BI snapshot and field bindings
+        run: .venv/bin/python powerbi/verify.py

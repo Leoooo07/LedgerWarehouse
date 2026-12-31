@@ -1,12 +1,16 @@
 # LedgerWarehouse
 
+**Find who owes you money and which receipts need checking at month-end.** Python loads dated CSV snapshots into PostgreSQL, and SQL views age receivables, rank collections and reconcile the bank.
+
+[![Checks](https://github.com/hemantlabs/LedgerWarehouse/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/hemantlabs/LedgerWarehouse/actions/workflows/check.yml)
+
 **[Power BI executive report](powerbi/README.md)** · [DAX and Power Query](powerbi/Ledger.SemanticModel/model.bim) · [Download project ZIP](https://github.com/hemantlabs/LedgerWarehouse/archive/refs/heads/main.zip)
 
 ![June sample control totals](powerbi/june.svg)
 
 **[June close](example/summary.csv) · [Collection queue](example/collections.csv) · [Bank exceptions and matches](example/reconciliation.csv) · [SQL models](sql/marts.sql)**
 
-A fictional finance team needs two answers at month-end. Who owes us money, and which receipts need investigation? Python loads dated CSV snapshots into PostgreSQL. SQL computes the answers at invoice and bank-reference level.
+The sample follows a fictional finance team through June 2026. You can trace the totals back to invoices and bank references.
 
 ## How much does the net hide?
 
@@ -60,8 +64,11 @@ ORDER BY b.cutoff, b.id;
 - [Schema](sql/schema.sql) · Customer dimension, invoice facts, receipt facts and bank credit facts keyed by batch and source ID. Exact decimal INR amounts. Each receipt applies to one invoice.
 - [Views](sql/marts.sql) · Aggregate receipts before joining invoices. Group each side by reference before a full outer join. Age open balances from due date, with payments through the cutoff included. A due date equal to cutoff is current.
 - [Tests](test_warehouse.py) · Check totals, cutoff, partial payments, repeated references, replay, corrections, failed-load rollback and exports. The suite uses the database configured above and rolls back test changes.
+- [Checks](.github/workflows/check.yml) · Each push loads the June sample into PostgreSQL 17 and compares all four exports with the published [example](example) files.
 - Filter by one batch ID for totals. The sample is cumulative from inception, not monthly revenue. Repeated references are review signals. No fuzzy matching or automatic journal entries.
 
 This portfolio model uses fictional INR data and positive receipts. It excludes credit notes, refunds, unapplied ledger payments, advances, multicurrency and access administration. It does not schedule refreshes.
+
+[All tools and cases](https://hemantlabs.github.io/hemantlabs/) · [GitHub profile](https://github.com/hemantlabs)
 
 Built by Hemant Raut with OpenAI Codex assistance. MIT license.
